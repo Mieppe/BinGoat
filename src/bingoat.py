@@ -2,6 +2,7 @@
 from argparse import ArgumentParser
 import os
 from pathlib import Path
+import tkinter as tk
 from logs import (
     logDebug,
     logInfo,
@@ -12,9 +13,22 @@ from logs import (
 )
 
 
+class BingoElem:
+    def __init__(self, level: int, content: str) -> None:
+        self.level = level
+        self.content = content
+
+
+class BingoGrid:
+    def __init__(self, size: int, level: int, type: int) -> None:
+        self.size = size
+        self.level = level
+        self.type = type
+
+
 class BinGoat:
 
-    def __init__(self, source_dir):
+    def __init__(self, source_dir: str) -> None:
         self.source_dir = source_dir
 
     def list_sources(self) -> list[str] | None:
@@ -30,9 +44,15 @@ class BinGoat:
                 file_list.append(file)
         return file_list
 
+    def create_new_database(self, name) -> None:
+        pass
+
     def run(self):
         file_list = self.list_sources()
         logInfo(f"files list : {file_list}")
+
+    def hello_world(self):
+        logInfo("Hello les bitches")
 
 
 def main():
@@ -60,6 +80,16 @@ def main():
     logInfo("Test.")
     service = BinGoat(args.source_dir)
     service.run()
+
+    window = tk.Tk()
+    window.title("BinGoat : Bingo grid générator !")
+
+    bouton = tk.Button(
+        window, text="Create a grid", command=service.hello_world
+    )
+    bouton.pack(padx=20, pady=20)
+
+    window.mainloop()
 
 
 if __name__ == "__main__":

@@ -17,6 +17,8 @@ LEVEL_NAMES = {
     "critical": logging.CRITICAL,
 }
 
+# TODO : enable log file rotation to prevent exceding a given size
+
 
 class CustomFormatter(logging.Formatter):
 
@@ -27,7 +29,7 @@ class CustomFormatter(logging.Formatter):
         yellow = "\033[93m"
         red = "\033[91m"
         bold_red = "\033[1;91m"
-        format = "[%(asctime)s.%(msecs)03d][%(levelname)s] [%(contextName)s][%(funcName)s] %(message)s"
+        format = "[%(asctime)s.%(msecs)03d] [%(levelname)s] [%(contextName)s][%(funcName)s] %(message)s"
         if type_file:
             format = "%(asctime)s.%(msecs)03d | %(levelname)-8s | %(name)s | %(message)s"
 
