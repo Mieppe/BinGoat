@@ -39,7 +39,10 @@ class BinGoat(tk.Tk):
         self.source_dir = None
         self.file_list = []
         self.open_file = None
+        self.open_file_name = None
         self.selected_file = None
+        self.selected_elem = None
+        self.diff = 0
 
         # Main frame init
         self.geometry("1280x720")
@@ -50,18 +53,20 @@ class BinGoat(tk.Tk):
         label_welcome.config(font=("Courier", 14))
         label_welcome.pack()
 
+        self.frame_welcome = tk.Frame()
         self.text_guide = tk.StringVar()
         self.text_guide.set("Welcome ! You can start by selecting a folder :")
-        label_guide = tk.Label(self, textvariable=self.text_guide)
+        label_guide = tk.Label(self.frame_welcome, textvariable=self.text_guide)
         label_guide.pack()
         self.text_select_folder = tk.StringVar()
         self.text_select_folder.set("Click to select a folder.")
         button_folder = tk.Button(
-            self,
+            self.frame_welcome,
             textvariable=self.text_select_folder,
             command=self.change_folder,
         )
         button_folder.pack()
+        self.frame_welcome.pack()
 
         # File list frame init
         self.frame_file_list = tk.Frame()
@@ -135,6 +140,96 @@ class BinGoat(tk.Tk):
         button_confirm.grid(row=1, column=0)
         button_unconfirm.grid(row=1, column=1)
 
+        # Main app frame
+        self.frame_main_app = tk.Frame()
+        button_back = tk.Button(
+            self.frame_main_app,
+            text="<-- GO BACK",
+            command=self.go_back,
+        )
+        button_back.pack(
+            anchor=tk.NW,
+        )
+        frame_bingo = tk.Frame(self.frame_main_app)
+        frame_bingo.pack(side="left", expand=True, fill="both")
+        frame_righ_drawer = tk.Frame(self.frame_main_app)
+        frame_righ_drawer.columnconfigure(1, weight=1)
+        frame_righ_drawer.pack(side="right", fill="y")
+        frame_database_manager = tk.Frame(frame_righ_drawer)
+        frame_database_manager.pack(side="top")
+        frame_control_panel = tk.Frame(frame_righ_drawer)
+        frame_control_panel.columnconfigure(1, weight=1)
+        frame_control_panel.pack(side="bottom")
+        self.text_open_file_name = tk.StringVar()
+        label_bingo = tk.Label(
+            frame_bingo, textvariable=self.text_open_file_name
+        )
+        label_bingo.config(font=("Courier", 14))
+        label_bingo.pack()
+        label_database_manager = tk.Label(
+            frame_database_manager, text="Database Manager"
+        )
+        label_database_manager.config(font=("Courier", 14))
+        label_database_manager.grid()
+        label_control_panel = tk.Label(
+            frame_control_panel, text="Control Panel"
+        )
+        label_control_panel.config(font=("Courier", 14))
+        label_control_panel.grid()
+        self.list_box_elem = tk.Listbox(
+            label_database_manager,
+            selectmode=tk.SINGLE,
+            height=15,
+            width=60,
+        )
+        self.button_add_elem = tk.Button(
+            label_database_manager,
+            text="Add Item.",
+            command=self.add_elem,
+        )
+        self.button_delete_elem = tk.Button(
+            label_database_manager,
+            text="Delete Item",
+            command=self.delete_elem,
+        )
+        self.list_box_elem.bind("<<ListboxSelect>>", self.on_select_elem)
+        self.list_box_elem.grid(row=0, columnspan=2)
+        self.button_add_elem.grid(row=1, column=0)
+        self.button_delete_elem.grid(row=1, column=1)
+        self.button_add_elem["state"] = "disabled"
+        self.button_delete_elem["state"] = "disabled"
+        frame_new_elem = tk.Frame(frame_database_manager)
+        frame_new_elem.columnconfigure(1, weight=1)
+        frame_new_elem.columnconfigure(2, weight=1)
+        frame_new_elem.columnconfigure(3, weight=1)
+        label_difficulty = tk.Label(frame_new_elem, text="Difficulty :")
+        self.radio_1 = tk.Radiobutton(
+            frame_new_elem,
+            text="1",
+            variable=self.diff,
+            value=1,
+            command=self.on_diff_choice,
+        )
+        self.radio_2 = tk.Radiobutton(
+            frame_new_elem,
+            text="2",
+            variable=self.diff,
+            value=2,
+            command=self.on_diff_choice,
+        )
+        self.radio_3 = tk.Radiobutton(
+            frame_new_elem,
+            text="3",
+            variable=self.diff,
+            value=3,
+            command=self.on_diff_choice,
+        )
+        label_difficulty.grid(row=0, columnspan=3, sticky="w")
+        self.radio_1.grid(row=1, column=1, sticky="ew")
+        self.radio_2.grid(row=1, column=2, sticky="ew")
+        self.radio_3.grid(row=1, column=3, sticky="ew")
+        frame_new_elem.grid(columnspan=2, sticky="ew")
+
     # callbacks
 
     def change_folder(self):
@@ -189,8 +284,13 @@ class BinGoat(tk.Tk):
     def open_database(self):
         self.text_newfile.delete(1.0, tk.END)
         self.frame_database_creator.pack_forget()
+        self.open_file_name = self.selected_file
+        self.text_open_file_name.set(self.open_file_name)
         self.unselect_file()
         logDebug(f"Open database.")
+        self.frame_welcome.pack_forget()
+        self.frame_file_list.pack_forget()
+        self.frame_main_app.pack(expand=True, fill="both")
 
     def on_select_file(self, event):
         self.text_newfile.delete(1.0, tk.END)
@@ -223,6 +323,37 @@ class BinGoat(tk.Tk):
     def unconfirm_delete_database(self):
         self.frame_database_deletion.pack_forget()
 
+    def go_back(self) -> None:
+        self.frame_main_app.pack_forget()
+        self.frame_welcome.pack()
+        self.frame_file_list.pack()
+
+    def on_select_elem(self, event) -> None:
+        list_box = event.widget
+        selection = list_box.curselection()
+        if not selection:
+            return
+        idx = int(selection[0])
+        self.selected_elem = list_box.get(idx)
+        self.button_delete_elem["state"] = "normal"
+
+    def add_elem(self):
+        pass
+
+    def delete_elem(self):
+        pass
+
+    def on_diff_choice(self):
+        if self.diff == 1:
+            self.radio_2.deselect()
+            self.radio_3.deselect()
+        elif self.diff == 2:
+            self.radio_1.deselect()
+            self.radio_3.deselect()
+        elif self.diff == 3:
+            self.radio_1.deselect()
+            self.radio_2.deselect()
+
     # helpers
 
     def list_sources(self) -> list[str] | None:
@@ -247,9 +378,6 @@ class BinGoat(tk.Tk):
         self.file_list = self.list_sources()
         for file_name in self.file_list:
             self.list_box.insert(tk.END, file_name)
-
-    def create_new_database(self, name) -> None:
-        pass
 
 
 def main():
