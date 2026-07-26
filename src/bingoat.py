@@ -170,39 +170,43 @@ class BinGoat(tk.Tk):
             frame_database_manager, text="Database Manager"
         )
         label_database_manager.config(font=("Courier", 14))
-        label_database_manager.grid()
+        label_database_manager.grid(
+            row=0,
+        )
         label_control_panel = tk.Label(
             frame_control_panel, text="Control Panel"
         )
         label_control_panel.config(font=("Courier", 14))
-        label_control_panel.grid()
+        label_control_panel.grid(row=0)
         self.list_box_elem = tk.Listbox(
-            label_database_manager,
+            frame_database_manager,
             selectmode=tk.SINGLE,
             height=15,
             width=60,
         )
         self.button_add_elem = tk.Button(
-            label_database_manager,
+            frame_database_manager,
             text="Add Item.",
             command=self.add_elem,
         )
         self.button_delete_elem = tk.Button(
-            label_database_manager,
+            frame_database_manager,
             text="Delete Item",
             command=self.delete_elem,
         )
         self.list_box_elem.bind("<<ListboxSelect>>", self.on_select_elem)
-        self.list_box_elem.grid(row=0, columnspan=2)
-        self.button_add_elem.grid(row=1, column=0)
-        self.button_delete_elem.grid(row=1, column=1)
+        self.list_box_elem.grid(row=1, columnspan=2)
+        self.button_add_elem.grid(row=2, column=0)
+        self.button_delete_elem.grid(row=2, column=1)
         self.button_add_elem["state"] = "disabled"
         self.button_delete_elem["state"] = "disabled"
         frame_new_elem = tk.Frame(frame_database_manager)
+        frame_new_elem.columnconfigure(0, weight=1)
         frame_new_elem.columnconfigure(1, weight=1)
         frame_new_elem.columnconfigure(2, weight=1)
-        frame_new_elem.columnconfigure(3, weight=1)
-        label_difficulty = tk.Label(frame_new_elem, text="Difficulty :")
+        label_difficulty = tk.Label(
+            frame_new_elem, text="New item difficulty :"
+        )
         self.radio_1 = tk.Radiobutton(
             frame_new_elem,
             text="1",
@@ -225,10 +229,16 @@ class BinGoat(tk.Tk):
             command=self.on_diff_choice,
         )
         label_difficulty.grid(row=0, columnspan=3, sticky="w")
-        self.radio_1.grid(row=1, column=1, sticky="ew")
-        self.radio_2.grid(row=1, column=2, sticky="ew")
-        self.radio_3.grid(row=1, column=3, sticky="ew")
-        frame_new_elem.grid(columnspan=2, sticky="ew")
+        self.radio_1.grid(row=1, column=0, sticky="ew")
+        self.radio_2.grid(row=1, column=1, sticky="ew")
+        self.radio_3.grid(row=1, column=2, sticky="ew")
+        label_description = tk.Label(
+            frame_new_elem, text="New item description : "
+        )
+        self.text_description = tk.Text(frame_new_elem, height=5, width=60)
+        label_description.grid(row=2, columnspan=3, sticky="w")
+        self.text_description.grid(row=3, columnspan=3)
+        frame_new_elem.grid(row=3, columnspan=2, sticky="ew")
 
     # callbacks
 
