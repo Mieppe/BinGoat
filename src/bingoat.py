@@ -15,6 +15,13 @@ from logs import (
 import time
 
 
+class BingoFrame:
+    def __init__(self, master):
+        self.frame = tk.Frame(master)
+        self.sub_frames = {}
+        self.widgets = {}
+
+
 class BingoElem:
     def __init__(self, level: int, content: str) -> None:
         self.level = level
@@ -44,7 +51,6 @@ class BinGoat(tk.Tk):
         self.selected_elem = None
         self.diff = 0
 
-        # Main frame init
         self.geometry("1280x720")
         self.title("BinGoat : Bingo grid generator")
         label_welcome = tk.Label(
@@ -52,6 +58,11 @@ class BinGoat(tk.Tk):
         )
         label_welcome.config(font=("Courier", 14))
         label_welcome.pack()
+        self.init_frames()
+        self.show_welcome_frame()
+
+        return
+        # Main frame init
 
         self.frame_welcome = tk.Frame()
         self.text_guide = tk.StringVar()
@@ -239,6 +250,100 @@ class BinGoat(tk.Tk):
         label_description.grid(row=2, columnspan=3, sticky="w")
         self.text_description.grid(row=3, columnspan=3)
         frame_new_elem.grid(row=3, columnspan=2, sticky="ew")
+
+    # init functions
+
+    def init_frames(self):
+
+        # define MAIN FRAME : welcome frame
+        welcome_frame = BingoFrame(self)
+        welcome_frame.widgets["text_guide"] = tk.StringVar()
+        welcome_frame.widgets["label_guide"] = tk.Label(
+            welcome_frame.frame,
+            textvariable=welcome_frame.widgets["text_guide"],
+        )
+        welcome_frame.widgets["text_select_folder"] = tk.StringVar()
+        welcome_frame.widgets["button_select_folder"] = tk.Button(
+            welcome_frame.frame,
+            textvariable=welcome_frame.widgets["text_select_folder"],
+            command=self.change_folder,
+        )
+        self.welcome_frame = welcome_frame
+
+        # define SUBFRAME : database selection frame
+        database_selection_frame = BingoFrame(welcome_frame.frame)
+        database_selection_frame.frame.columnconfigure(1, weight=1)
+        database_selection_frame.widgets["listbox_file_list"] = tk.Listbox(
+            database_selection_frame.frame,
+            selectmode="single",
+            height=min(10, len(self.file_list)),
+            width=50,
+        )
+        database_selection_frame.widgets["listbox_file_list"].bind(
+            "<<ListboxSelect>>", self.on_select_file
+        )
+        database_selection_frame.widgets["button_create_database"] = tk.Button(
+            database_selection_frame.frame,
+            text="Create a new database",
+            command=self.create_database,
+        )
+        database_selection_frame.widgets["button_delete_database"] = tk.Button(
+            database_selection_frame.frame,
+            text="Delete database",
+            command=self.delete_database,
+        )
+        database_selection_frame.widgets["button_open_database"] = tk.Button(
+            database_selection_frame.frame,
+            text="Open database",
+            command=self.open_database,
+        )
+        welcome_frame.sub_frames["frame_database_selection"] = (
+            database_selection_frame
+        )
+
+        # define MAIN FRAME : main app frame
+
+    # helpers
+
+    def show_welcome_frame(self):
+        self.welcome_frame.frame.pack()
+        self.welcome_frame.widgets["label_guide"].pack()
+        self.welcome_frame.widgets["text_guide"].set(
+            "Welcome ! You can start by selecting a folder :"
+        )
+        self.welcome_frame.widgets["button_select_folder"].pack()
+        self.welcome_frame.widgets["text_select_folder"].set(
+            "Click to select a folder."
+        )
+
+    def hide_welcome_frame(self):
+        pass  # TODO
+
+    def show_database_selection_frame(self):
+        database_selection_frame = self.welcome_frame.sub_frames[
+            "frame_database_selection"
+        ]
+        database_selection_frame.widgets["button_delete_database"][
+            "state"
+        ] = "disabled"
+        database_selection_frame.widgets["button_open_database"][
+            "state"
+        ] = "disabled"
+        database_selection_frame.widgets["listbox_file_list"].grid(
+            row=1, colomnspan=3
+        )
+        database_selection_frame.widgets["button_create_database"].grid(
+            row=1, column=0
+        )
+        database_selection_frame.widgets["button_delete_database"].grid(
+            row=1, column=1
+        )
+        database_selection_frame.widgets["button_open_database"].grid(
+            row=1, column=2
+        )
+
+        # TODO
+        #! now use this function in change folder function and use the real objects (from frams, subframes and dicts) in reload_file_list etc
 
     # callbacks
 
