@@ -1,5 +1,6 @@
 # Application specific
 .bingoat_logs
+examples/
 
 # Byte-compiled / optimized / DLL files
 __pycache__/

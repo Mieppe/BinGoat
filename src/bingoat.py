@@ -262,17 +262,21 @@ class BinGoat(tk.Tk):
             welcome_frame.frame,
             textvariable=welcome_frame.widgets["text_guide"],
         )
-        welcome_frame.widgets["text_select_folder"] = tk.StringVar()
+        welcome_frame.widgets["stringvar_select_folder"] = tk.StringVar()
         welcome_frame.widgets["button_select_folder"] = tk.Button(
             welcome_frame.frame,
-            textvariable=welcome_frame.widgets["text_select_folder"],
+            textvariable=welcome_frame.widgets["stringvar_select_folder"],
             command=self.change_folder,
         )
         self.welcome_frame = welcome_frame
 
         # define SUBFRAME : database selection frame
         database_selection_frame = BingoFrame(welcome_frame.frame)
-        database_selection_frame.frame.columnconfigure(1, weight=1)
+        database_selection_frame.frame.columnconfigure(0, weight=1)
+        database_selection_frame.frame.columnconfigure(1, weight=0)
+        database_selection_frame.frame.columnconfigure(2, weight=0)
+        database_selection_frame.frame.columnconfigure(3, weight=0)
+        database_selection_frame.frame.columnconfigure(4, weight=1)
         database_selection_frame.widgets["listbox_file_list"] = tk.Listbox(
             database_selection_frame.frame,
             selectmode="single",
@@ -301,9 +305,36 @@ class BinGoat(tk.Tk):
             database_selection_frame
         )
 
+        # define SUBFRAME : database selection frame
+        database_creation_frame = BingoFrame(database_selection_frame.frame)
+        database_creation_frame.widgets["stringvar_database_creation_guide"] = (
+            tk.StringVar(value="Please give a name to your new database :")
+        )
+        database_creation_frame.widgets["label_database_creation_guide"] = (
+            tk.Label(
+                database_creation_frame.frame,
+                textvariable=database_creation_frame.widgets[
+                    "stringvar_database_creation_guide"
+                ],
+            )
+        )
+        database_creation_frame.widgets["text_new_database_name"] = tk.Text(
+            database_creation_frame.frame, height=1
+        )
+        database_creation_frame.widgets["button_validate_database_creation"] = (
+            tk.Button(
+                database_creation_frame.frame,
+                text="Create.",
+                command=self.confirm_database_name,
+            )
+        )
+        database_selection_frame.sub_frames["frame_database_creation"] = (
+            database_creation_frame
+        )
+
         # define MAIN FRAME : main app frame
 
-    # helpers
+    # helpers : hide/show frames
 
     def show_welcome_frame(self):
         self.welcome_frame.frame.pack()
@@ -312,7 +343,7 @@ class BinGoat(tk.Tk):
             "Welcome ! You can start by selecting a folder :"
         )
         self.welcome_frame.widgets["button_select_folder"].pack()
-        self.welcome_frame.widgets["text_select_folder"].set(
+        self.welcome_frame.widgets["stringvar_select_folder"].set(
             "Click to select a folder."
         )
 
@@ -320,6 +351,43 @@ class BinGoat(tk.Tk):
         pass  # TODO
 
     def show_database_selection_frame(self):
+        self.unselect_file()
+        database_selection_frame = self.welcome_frame.sub_frames[
+            "frame_database_selection"
+        ]
+        database_selection_frame.widgets["listbox_file_list"].grid(
+            row=0, column=1, columnspan=3
+        )
+        database_selection_frame.widgets["button_create_database"].grid(
+            row=1,
+            column=1,
+        )
+        database_selection_frame.widgets["button_delete_database"].grid(
+            row=1, column=2
+        )
+        database_selection_frame.widgets["button_open_database"].grid(
+            row=1, column=3
+        )
+        database_selection_frame.frame.pack_forget()
+        database_selection_frame.frame.pack()
+
+    def show_database_creation_frame(self):
+        self.unselect_file()
+        database_creation_frame = self.welcome_frame.sub_frames[
+            "frame_database_selection"
+        ].sub_frames["frame_database_creation"]
+        database_creation_frame.widgets["label_database_creation_guide"].pack()
+        database_creation_frame.widgets["text_new_database_name"].pack()
+        database_creation_frame.widgets[
+            "button_validate_database_creation"
+        ].pack()
+        database_creation_frame.frame.grid_forget()
+        database_creation_frame.frame.grid(row=2, column=0, columnspan=5)
+
+    # Helpers : tools
+
+    def unselect_file(self):
+        self.selected_file = None
         database_selection_frame = self.welcome_frame.sub_frames[
             "frame_database_selection"
         ]
@@ -329,21 +397,32 @@ class BinGoat(tk.Tk):
         database_selection_frame.widgets["button_open_database"][
             "state"
         ] = "disabled"
-        database_selection_frame.widgets["listbox_file_list"].grid(
-            row=1, colomnspan=3
-        )
-        database_selection_frame.widgets["button_create_database"].grid(
-            row=1, column=0
-        )
-        database_selection_frame.widgets["button_delete_database"].grid(
-            row=1, column=1
-        )
-        database_selection_frame.widgets["button_open_database"].grid(
-            row=1, column=2
-        )
 
-        # TODO
-        #! now use this function in change folder function and use the real objects (from frams, subframes and dicts) in reload_file_list etc
+    def list_sources(self) -> list[str] | None:
+        file_list = []
+        path = Path(self.source_dir)
+        if path.exists() and path.is_dir():
+            logDebug(f"Given dir {self.source_dir} exist.")
+        else:
+            logCritical(
+                f"Given dir {self.source_dir} does not exist or is not a directory."
+            )
+            return
+        for file in os.listdir(self.source_dir):
+            if file.endswith(".csv"):
+                file_list.append(file)
+                logDebug(f"{file_list=}")
+        return file_list
+
+    def reload_file_list(self) -> None:
+        listbox_file_list = self.welcome_frame.sub_frames[
+            "frame_database_selection"
+        ].widgets["listbox_file_list"]
+        if listbox_file_list.get(0) != "":
+            listbox_file_list.delete(0, tk.END)
+        self.file_list = self.list_sources()
+        for file_name in self.file_list:
+            listbox_file_list.insert(tk.END, file_name)
 
     # callbacks
 
@@ -352,36 +431,47 @@ class BinGoat(tk.Tk):
         self.source_dir = filedialog.askdirectory()
         # Cleaning frames
         self.unselect_file()
-        self.text_newfile.delete(1.0, tk.END)
-        self.frame_database_creator.pack_forget()
+        # self.text_newfile.delete(1.0, tk.END)
+        # self.frame_database_creator.pack_forget()
         self.reload_file_list()
         # Showing frame
-        self.frame_file_list.pack()
-        self.text_guide.set(
+        self.show_database_selection_frame()
+        self.welcome_frame.widgets["text_guide"].set(
             "Here are the list of bingo databases in your directory ! You can also switch directory at any time."
         )
-        self.text_select_folder.set("Change directory.")
+        self.welcome_frame.widgets["stringvar_select_folder"].set(
+            "Change directory."
+        )
 
     def create_database(self):
-        self.frame_database_creator.pack()
-        self.unselect_file()
+        logDebug("Clicked on create database button")
+        self.show_database_creation_frame()
 
     def confirm_database_name(self):
-        new_file_name = self.text_newfile.get("1.0", "end-1c")
-        self.text_newfile.delete(1.0, tk.END)
+        frame_database_creation = self.welcome_frame.sub_frames[
+            "frame_database_selection"
+        ].sub_frames["frame_database_creation"]
+        text_new_database_name = frame_database_creation.widgets[
+            "text_new_database_name"
+        ]
+        new_file_name = text_new_database_name.get("1.0", "end-1c")
+        text_new_database_name.delete(1.0, tk.END)
         try:
             self.open_file = open(
                 self.source_dir + "/" + new_file_name + ".csv", "x"
             )
         except Exception as e:
             logError(f"File name invalid. {e}")
-            label = tk.Label(
-                self.frame_database_creator,
-                text="File name "
+            frame_database_creation.widgets[
+                "stringvar_database_creation_guide"
+            ].set(
+                "File name "
                 + str(new_file_name)
-                + " already exists or is invalid. Please choose another name.",
+                + " already exists or is invalid. Please choose another name."
             )
-            label.pack()
+            frame_database_creation.widgets[
+                "label_database_creation_guide"
+            ].config(fg="red")
             return
         self.reload_file_list()
 
@@ -419,11 +509,6 @@ class BinGoat(tk.Tk):
         self.button_delete["state"] = "normal"
         self.button_open["state"] = "normal"
         logDebug(self.selected_file)
-
-    def unselect_file(self):
-        self.selected_file = None
-        self.button_delete["state"] = "disabled"
-        self.button_open["state"] = "disabled"
 
     def confirm_delete_database(self):
         if os.path.exists(str(self.source_dir) + "/" + str(self.selected_file)):
@@ -468,31 +553,6 @@ class BinGoat(tk.Tk):
         elif self.diff == 3:
             self.radio_1.deselect()
             self.radio_2.deselect()
-
-    # helpers
-
-    def list_sources(self) -> list[str] | None:
-        file_list = []
-        path = Path(self.source_dir)
-        if path.exists() and path.is_dir():
-            logDebug(f"Given dir {self.source_dir} exist.")
-        else:
-            logCritical(
-                f"Given dir {self.source_dir} does not exist or is not a directory."
-            )
-            return
-        for file in os.listdir(self.source_dir):
-            if file.endswith(".csv"):
-                file_list.append(file)
-                logDebug(f"{file_list=}")
-        return file_list
-
-    def reload_file_list(self) -> None:
-        if self.list_box.get(0) != "":
-            self.list_box.delete(0, tk.END)
-        self.file_list = self.list_sources()
-        for file_name in self.file_list:
-            self.list_box.insert(tk.END, file_name)
 
 
 def main():
