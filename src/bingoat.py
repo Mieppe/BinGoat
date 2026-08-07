@@ -47,6 +47,7 @@ class BinGoat(tk.Tk):
         self.file_list = []
         self.open_file = None
         self.open_file_name = None
+        self.delete_file_name = None
         self.selected_file = None
         self.selected_elem = None
         self.diff = 0
@@ -62,194 +63,6 @@ class BinGoat(tk.Tk):
         self.show_welcome_frame()
 
         return
-        # Main frame init
-
-        self.frame_welcome = tk.Frame()
-        self.text_guide = tk.StringVar()
-        self.text_guide.set("Welcome ! You can start by selecting a folder :")
-        label_guide = tk.Label(self.frame_welcome, textvariable=self.text_guide)
-        label_guide.pack()
-        self.text_select_folder = tk.StringVar()
-        self.text_select_folder.set("Click to select a folder.")
-        button_folder = tk.Button(
-            self.frame_welcome,
-            textvariable=self.text_select_folder,
-            command=self.change_folder,
-        )
-        button_folder.pack()
-        self.frame_welcome.pack()
-
-        # File list frame init
-        self.frame_file_list = tk.Frame()
-        self.frame_file_list.columnconfigure(1, weight=1)
-        self.list_box = tk.Listbox(
-            self.frame_file_list,
-            selectmode=tk.SINGLE,
-            height=min(10, len(self.file_list)),
-            width=50,
-        )
-        self.list_box.bind("<<ListboxSelect>>", self.on_select_file)
-        self.button_create = tk.Button(
-            self.frame_file_list,
-            text="Create a new database.",
-            command=self.create_database,
-        )
-        self.button_delete = tk.Button(
-            self.frame_file_list,
-            text="Delete database.",
-            command=self.delete_database,
-        )
-        self.button_delete["state"] = "disabled"
-        self.button_open = tk.Button(
-            self.frame_file_list,
-            text="Open database.",
-            command=self.open_database,
-        )
-        self.button_open["state"] = "disabled"
-        self.list_box.grid(row=0, columnspan=3)
-        self.button_create.grid(row=1, column=0)
-        self.button_delete.grid(row=1, column=1)
-        self.button_open.grid(row=1, column=2)
-
-        # Database creator frame init
-        self.frame_database_creator = tk.Frame()
-        label_create = tk.Label(
-            self.frame_database_creator,
-            text="Please give a name to your new database :",
-        )
-        label_create.pack()
-        self.text_newfile = tk.Text(self.frame_database_creator, height=1)
-        self.text_newfile.pack()
-        button_validate = tk.Button(
-            self.frame_database_creator,
-            text="Create.",
-            command=self.confirm_database_name,
-        )
-        button_validate.pack()
-
-        # Database deletion frame init
-        self.frame_database_deletion = tk.Frame()
-        self.frame_database_deletion.columnconfigure(1, weight=1)
-        self.text_delete_confirm = tk.StringVar()
-        label_delete = tk.Label(
-            self.frame_database_deletion,
-            textvariable=self.text_delete_confirm,
-            fg="red",
-        )
-        button_confirm = tk.Button(
-            self.frame_database_deletion,
-            text="Yes.",
-            bg="red",
-            command=self.confirm_delete_database,
-        )
-        button_unconfirm = tk.Button(
-            self.frame_database_deletion,
-            text="No.",
-            command=self.unconfirm_delete_database,
-        )
-        label_delete.grid(row=0, columnspan=2)
-        button_confirm.grid(row=1, column=0)
-        button_unconfirm.grid(row=1, column=1)
-
-        # Main app frame
-        self.frame_main_app = tk.Frame()
-        button_back = tk.Button(
-            self.frame_main_app,
-            text="<-- GO BACK",
-            command=self.go_back,
-        )
-        button_back.pack(
-            anchor=tk.NW,
-        )
-        frame_bingo = tk.Frame(self.frame_main_app)
-        frame_bingo.pack(side="left", expand=True, fill="both")
-        frame_righ_drawer = tk.Frame(self.frame_main_app)
-        frame_righ_drawer.columnconfigure(1, weight=1)
-        frame_righ_drawer.pack(side="right", fill="y")
-        frame_database_manager = tk.Frame(frame_righ_drawer)
-        frame_database_manager.pack(side="top")
-        frame_control_panel = tk.Frame(frame_righ_drawer)
-        frame_control_panel.columnconfigure(1, weight=1)
-        frame_control_panel.pack(side="bottom")
-        self.text_open_file_name = tk.StringVar()
-        label_bingo = tk.Label(
-            frame_bingo, textvariable=self.text_open_file_name
-        )
-        label_bingo.config(font=("Courier", 14))
-        label_bingo.pack()
-        label_database_manager = tk.Label(
-            frame_database_manager, text="Database Manager"
-        )
-        label_database_manager.config(font=("Courier", 14))
-        label_database_manager.grid(
-            row=0,
-        )
-        label_control_panel = tk.Label(
-            frame_control_panel, text="Control Panel"
-        )
-        label_control_panel.config(font=("Courier", 14))
-        label_control_panel.grid(row=0)
-        self.list_box_elem = tk.Listbox(
-            frame_database_manager,
-            selectmode=tk.SINGLE,
-            height=15,
-            width=60,
-        )
-        self.button_add_elem = tk.Button(
-            frame_database_manager,
-            text="Add Item.",
-            command=self.add_elem,
-        )
-        self.button_delete_elem = tk.Button(
-            frame_database_manager,
-            text="Delete Item",
-            command=self.delete_elem,
-        )
-        self.list_box_elem.bind("<<ListboxSelect>>", self.on_select_elem)
-        self.list_box_elem.grid(row=1, columnspan=2)
-        self.button_add_elem.grid(row=2, column=0)
-        self.button_delete_elem.grid(row=2, column=1)
-        self.button_add_elem["state"] = "disabled"
-        self.button_delete_elem["state"] = "disabled"
-        frame_new_elem = tk.Frame(frame_database_manager)
-        frame_new_elem.columnconfigure(0, weight=1)
-        frame_new_elem.columnconfigure(1, weight=1)
-        frame_new_elem.columnconfigure(2, weight=1)
-        label_difficulty = tk.Label(
-            frame_new_elem, text="New item difficulty :"
-        )
-        self.radio_1 = tk.Radiobutton(
-            frame_new_elem,
-            text="1",
-            variable=self.diff,
-            value=1,
-            command=self.on_diff_choice,
-        )
-        self.radio_2 = tk.Radiobutton(
-            frame_new_elem,
-            text="2",
-            variable=self.diff,
-            value=2,
-            command=self.on_diff_choice,
-        )
-        self.radio_3 = tk.Radiobutton(
-            frame_new_elem,
-            text="3",
-            variable=self.diff,
-            value=3,
-            command=self.on_diff_choice,
-        )
-        label_difficulty.grid(row=0, columnspan=3, sticky="w")
-        self.radio_1.grid(row=1, column=0, sticky="ew")
-        self.radio_2.grid(row=1, column=1, sticky="ew")
-        self.radio_3.grid(row=1, column=2, sticky="ew")
-        label_description = tk.Label(
-            frame_new_elem, text="New item description : "
-        )
-        self.text_description = tk.Text(frame_new_elem, height=5, width=60)
-        label_description.grid(row=2, columnspan=3, sticky="w")
-        self.text_description.grid(row=3, columnspan=3)
-        frame_new_elem.grid(row=3, columnspan=2, sticky="ew")
 
     # init functions
 
@@ -305,10 +118,10 @@ class BinGoat(tk.Tk):
             database_selection_frame
         )
 
-        # define SUBFRAME : database selection frame
+        # define SUBFRAME : database creation frame
         database_creation_frame = BingoFrame(database_selection_frame.frame)
         database_creation_frame.widgets["stringvar_database_creation_guide"] = (
-            tk.StringVar(value="Please give a name to your new database :")
+            tk.StringVar()
         )
         database_creation_frame.widgets["label_database_creation_guide"] = (
             tk.Label(
@@ -332,12 +145,148 @@ class BinGoat(tk.Tk):
             database_creation_frame
         )
 
+        # define SUBFRAME : database deletion frame
+        database_deletion_frame = BingoFrame(database_selection_frame.frame)
+        database_deletion_frame.frame.columnconfigure(0, weight=1)
+        database_deletion_frame.frame.columnconfigure(1, weight=1)
+        database_deletion_frame.widgets["stringvar_delete_confirmation"] = (
+            tk.StringVar()
+        )
+        database_deletion_frame.widgets["label_delete_confirmation"] = tk.Label(
+            database_deletion_frame.frame,
+            textvariable=database_deletion_frame.widgets[
+                "stringvar_delete_confirmation"
+            ],
+            fg="red",
+        )
+        database_deletion_frame.widgets["button_unconfirm_deletion"] = (
+            tk.Button(
+                database_deletion_frame.frame,
+                text="No.",
+                command=self.unconfirm_delete_database,
+            )
+        )
+        database_deletion_frame.widgets["button_confirm_deletion"] = tk.Button(
+            database_deletion_frame.frame,
+            text="Yes.",
+            bg="red",
+            command=self.confirm_delete_database,
+        )
+        database_selection_frame.sub_frames["frame_database_deletion"] = (
+            database_deletion_frame
+        )
+
         # define MAIN FRAME : main app frame
+
+        main_frame = BingoFrame(self)
+        main_frame.widgets["button_back"] = tk.Button(
+            main_frame.frame, text="<-- GO BACK", command=self.go_back
+        )
+        self.main_frame = main_frame
+
+        # Main app frame
+        # self.frame_main_app = tk.Frame()
+        # button_back = tk.Button(
+        #     self.frame_main_app,
+        #     text="<-- GO BACK",
+        #     command=self.go_back,
+        # )
+        # button_back.pack(
+        #     anchor=tk.NW,
+        # )
+        # frame_bingo = tk.Frame(self.frame_main_app)
+        # frame_bingo.pack(side="left", expand=True, fill="both")
+        # frame_righ_drawer = tk.Frame(self.frame_main_app)
+        # frame_righ_drawer.columnconfigure(1, weight=1)
+        # frame_righ_drawer.pack(side="right", fill="y")
+        # frame_database_manager = tk.Frame(frame_righ_drawer)
+        # frame_database_manager.pack(side="top")
+        # frame_control_panel = tk.Frame(frame_righ_drawer)
+        # frame_control_panel.columnconfigure(1, weight=1)
+        # frame_control_panel.pack(side="bottom")
+        # self.text_open_file_name = tk.StringVar()
+        # label_bingo = tk.Label(
+        #     frame_bingo, textvariable=self.text_open_file_name
+        # )
+        # label_bingo.config(font=("Courier", 14))
+        # label_bingo.pack()
+        # label_database_manager = tk.Label(
+        #     frame_database_manager, text="Database Manager"
+        # )
+        # label_database_manager.config(font=("Courier", 14))
+        # label_database_manager.grid(
+        #     row=0,
+        # )
+        # label_control_panel = tk.Label(
+        #     frame_control_panel, text="Control Panel"
+        # )
+        # label_control_panel.config(font=("Courier", 14))
+        # label_control_panel.grid(row=0)
+        # self.list_box_elem = tk.Listbox(
+        #     frame_database_manager,
+        #     selectmode=tk.SINGLE,
+        #     height=15,
+        #     width=60,
+        # )
+        # self.button_add_elem = tk.Button(
+        #     frame_database_manager,
+        #     text="Add Item.",
+        #     command=self.add_elem,
+        # )
+        # self.button_delete_elem = tk.Button(
+        #     frame_database_manager,
+        #     text="Delete Item",
+        #     command=self.delete_elem,
+        # )
+        # self.list_box_elem.bind("<<ListboxSelect>>", self.on_select_elem)
+        # self.list_box_elem.grid(row=1, columnspan=2)
+        # self.button_add_elem.grid(row=2, column=0)
+        # self.button_delete_elem.grid(row=2, column=1)
+        # self.button_add_elem["state"] = "disabled"
+        # self.button_delete_elem["state"] = "disabled"
+        # frame_new_elem = tk.Frame(frame_database_manager)
+        # frame_new_elem.columnconfigure(0, weight=1)
+        # frame_new_elem.columnconfigure(1, weight=1)
+        # frame_new_elem.columnconfigure(2, weight=1)
+        # label_difficulty = tk.Label(
+        #     frame_new_elem, text="New item difficulty :"
+        # )
+        # self.radio_1 = tk.Radiobutton(
+        #     frame_new_elem,
+        #     text="1",
+        #     variable=self.diff,
+        #     value=1,
+        #     command=self.on_diff_choice,
+        # )
+        # self.radio_2 = tk.Radiobutton(
+        #     frame_new_elem,
+        #     text="2",
+        #     variable=self.diff,
+        #     value=2,
+        #     command=self.on_diff_choice,
+        # )
+        # self.radio_3 = tk.Radiobutton(
+        #     frame_new_elem,
+        #     text="3",
+        #     variable=self.diff,
+        #     value=3,
+        #     command=self.on_diff_choice,
+        # )
+        # label_difficulty.grid(row=0, columnspan=3, sticky="w")
+        # self.radio_1.grid(row=1, column=0, sticky="ew")
+        # self.radio_2.grid(row=1, column=1, sticky="ew")
+        # self.radio_3.grid(row=1, column=2, sticky="ew")
+        # label_description = tk.Label(
+        #     frame_new_elem, text="New item description : "
+        # )
+        # self.text_description = tk.Text(frame_new_elem, height=5, width=60)
+        # label_description.grid(row=2, columnspan=3, sticky="w")
+        # self.text_description.grid(row=3, columnspan=3)
+        # frame_new_elem.grid(row=3, columnspan=2, sticky="ew")
 
     # helpers : hide/show frames
 
     def show_welcome_frame(self):
-        self.welcome_frame.frame.pack()
         self.welcome_frame.widgets["label_guide"].pack()
         self.welcome_frame.widgets["text_guide"].set(
             "Welcome ! You can start by selecting a folder :"
@@ -346,12 +295,16 @@ class BinGoat(tk.Tk):
         self.welcome_frame.widgets["stringvar_select_folder"].set(
             "Click to select a folder."
         )
+        self.welcome_frame.frame.pack()
 
     def hide_welcome_frame(self):
-        pass  # TODO
+        self.unselect_file()
+        self.welcome_frame.widgets["label_guide"].pack_forget()
+        self.welcome_frame.widgets["button_select_folder"].pack_forget()
+        self.welcome_frame.frame.pack_forget()
 
     def show_database_selection_frame(self):
-        self.unselect_file()
+        self.hide_database_selection_frame()
         database_selection_frame = self.welcome_frame.sub_frames[
             "frame_database_selection"
         ]
@@ -368,21 +321,92 @@ class BinGoat(tk.Tk):
         database_selection_frame.widgets["button_open_database"].grid(
             row=1, column=3
         )
-        database_selection_frame.frame.pack_forget()
         database_selection_frame.frame.pack()
 
-    def show_database_creation_frame(self):
+    def hide_database_selection_frame(self):
         self.unselect_file()
+        database_selection_frame = self.welcome_frame.sub_frames[
+            "frame_database_selection"
+        ]
+        database_selection_frame.frame.pack_forget()
+
+    def show_database_creation_frame(self):
+        self.hide_database_creation_frame()
         database_creation_frame = self.welcome_frame.sub_frames[
             "frame_database_selection"
         ].sub_frames["frame_database_creation"]
+        database_creation_frame.widgets[
+            "stringvar_database_creation_guide"
+        ].set("Please give a name to your new database :")
         database_creation_frame.widgets["label_database_creation_guide"].pack()
         database_creation_frame.widgets["text_new_database_name"].pack()
         database_creation_frame.widgets[
             "button_validate_database_creation"
         ].pack()
-        database_creation_frame.frame.grid_forget()
         database_creation_frame.frame.grid(row=2, column=0, columnspan=5)
+
+    def hide_database_creation_frame(self):
+        self.unselect_file()
+        database_creation_frame = self.welcome_frame.sub_frames[
+            "frame_database_selection"
+        ].sub_frames["frame_database_creation"]
+        database_creation_frame.widgets["text_new_database_name"].delete(
+            1.0, tk.END
+        )
+        database_creation_frame.widgets[
+            "label_database_creation_guide"
+        ].pack_forget()
+        database_creation_frame.widgets["text_new_database_name"].pack_forget()
+        database_creation_frame.widgets[
+            "button_validate_database_creation"
+        ].pack_forget()
+        database_creation_frame.frame.grid_forget()
+
+    def show_database_deletion_frame(self):
+        self.hide_database_deletion_frame()
+        database_deletion_frame = self.welcome_frame.sub_frames[
+            "frame_database_selection"
+        ].sub_frames["frame_database_deletion"]
+        database_deletion_frame.widgets["stringvar_delete_confirmation"].set(
+            "Are you sure you want to delete database "
+            + str(self.delete_file_name)
+            + " ?"
+        )
+        database_deletion_frame.widgets["label_delete_confirmation"].grid(
+            row=0, columnspan=2
+        )
+        database_deletion_frame.widgets["button_unconfirm_deletion"].grid(
+            row=1, column=0, sticky="ew"
+        )
+        database_deletion_frame.widgets["button_confirm_deletion"].grid(
+            row=1, column=1, sticky="ew"
+        )
+        database_deletion_frame.frame.grid(row=2, column=0, columnspan=5)
+
+    def hide_database_deletion_frame(self):
+        self.unselect_file()
+        database_deletion_frame = self.welcome_frame.sub_frames[
+            "frame_database_selection"
+        ].sub_frames["frame_database_deletion"]
+        database_deletion_frame = self.welcome_frame.sub_frames[
+            "frame_database_selection"
+        ].sub_frames["frame_database_deletion"]
+        database_deletion_frame.widgets[
+            "label_delete_confirmation"
+        ].grid_forget()
+        database_deletion_frame.widgets[
+            "button_unconfirm_deletion"
+        ].grid_forget()
+        database_deletion_frame.widgets["button_confirm_deletion"].grid_forget()
+        database_deletion_frame.frame.grid_forget()
+
+    def show_main_frame(self):
+        self.main_frame.widgets["button_back"].pack(anchor="nw")
+        self.main_frame.frame.pack(expand=True, fill="both")
+
+    def hide_main_frame(self):
+        self.main_frame.widgets["button_back"].pack_forget()
+        self.main_frame.frame.pack_forget()
 
     # Helpers : tools
 
@@ -431,8 +455,7 @@ class BinGoat(tk.Tk):
         self.source_dir = filedialog.askdirectory()
         # Cleaning frames
         self.unselect_file()
-        # self.text_newfile.delete(1.0, tk.END)
-        # self.frame_database_creator.pack_forget()
+        self.hide_database_creation_frame()
         self.reload_file_list()
         # Showing frame
         self.show_database_selection_frame()
@@ -475,58 +498,57 @@ class BinGoat(tk.Tk):
             return
         self.reload_file_list()
 
-    def delete_database(self):
-        self.text_newfile.delete(1.0, tk.END)
-        self.frame_database_creator.pack_forget()
-        self.text_delete_confirm.set(
-            "Are you sure you want to delete database "
-            + str(self.selected_file)
-            + " ?"
-        )
-        self.frame_database_deletion.pack()
-        logDebug(f"Delete database.")
-
-    def open_database(self):
-        self.text_newfile.delete(1.0, tk.END)
-        self.frame_database_creator.pack_forget()
-        self.open_file_name = self.selected_file
-        self.text_open_file_name.set(self.open_file_name)
-        self.unselect_file()
-        logDebug(f"Open database.")
-        self.frame_welcome.pack_forget()
-        self.frame_file_list.pack_forget()
-        self.frame_main_app.pack(expand=True, fill="both")
-
     def on_select_file(self, event):
-        self.text_newfile.delete(1.0, tk.END)
-        self.frame_database_creator.pack_forget()
+        self.hide_database_creation_frame()
         list_box = event.widget
         selection = list_box.curselection()
         if not selection:
             return
         idx = int(selection[0])
         self.selected_file = list_box.get(idx)
-        self.button_delete["state"] = "normal"
-        self.button_open["state"] = "normal"
+        database_selection_frame = self.welcome_frame.sub_frames[
+            "frame_database_selection"
+        ]
+        database_selection_frame.widgets["button_delete_database"][
+            "state"
+        ] = "normal"
+        database_selection_frame.widgets["button_open_database"][
+            "state"
+        ] = "normal"
         logDebug(self.selected_file)
 
+    def delete_database(self):
+        self.delete_file_name = self.selected_file
+        self.show_database_deletion_frame()
+        logDebug(f"Delete database.")
+
+    def open_database(self):
+        self.open_file_name = self.selected_file
+        self.hide_database_creation_frame()
+        self.hide_database_selection_frame()
+        self.hide_welcome_frame()
+        logDebug(f"Open database.")
+        self.show_main_frame()
+
     def confirm_delete_database(self):
-        if os.path.exists(str(self.source_dir) + "/" + str(self.selected_file)):
-            logDebug(f"Removing file {self.source_dir}/{self.selected_file}.")
-            os.remove(str(self.source_dir) + "/" + str(self.selected_file))
+        if os.path.exists(
+            str(self.source_dir) + "/" + str(self.delete_file_name)
+        ):
+            logDebug(
+                f"Removing file {self.source_dir}/{self.delete_file_name}."
+            )
+            os.remove(str(self.source_dir) + "/" + str(self.delete_file_name))
         else:
-            logError(f"The file {self.selected_file} does not exist")
-        self.unselect_file()
+            logError(f"The file {self.delete_file_name} does not exist")
+        self.hide_database_deletion_frame()
         self.reload_file_list()
-        self.frame_database_deletion.pack_forget()
 
     def unconfirm_delete_database(self):
-        self.frame_database_deletion.pack_forget()
+        self.hide_database_deletion_frame()
 
     def go_back(self) -> None:
-        self.frame_main_app.pack_forget()
-        self.frame_welcome.pack()
-        self.frame_file_list.pack()
+        self.hide_main_frame()
+        self.show_welcome_frame()
 
     def on_select_elem(self, event) -> None:
         list_box = event.widget
