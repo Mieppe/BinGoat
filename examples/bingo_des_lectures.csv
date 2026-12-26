@@ -1,0 +1,94 @@
+1;3;Lire un livre avec des pirates
+2;2;Lire un livre se passant dans un autre monde
+3;2;Lire un livre de science fiction
+0;1;Lire un livre dont la couverture est majoritairement bleue
+4;1;Lire un livre dont la couverture est majoritairement rouge
+5;1;Lire un livre dont la couverture est majoritairement verte
+6;1;Lire un livre dont la couverture est majoritairement jaune
+7;1;Lire un livre dont la couverture est majoritairement noire
+8;1;Lire un livre dont la couverture est majoritairement blanche
+10;2;Lire un livre dont la couverture représente un animal
+9;2;Lire un livre dont la couverture représente un paysage
+11;2;Lire un livre dont la couverture représente une personne
+12;2;Lire une livre dont la couverture comporte une illustration dessinée à la main
+13;2;Lire un livre dont la couverture contient une carte
+14;2;Lire un livre contenant le dessin d'une carte ou d'un plan
+15;1;Lire un livre dont le titre comporte au moins quatre mots
+16;2;Lire un livre dont le titre est une question
+17;2;Lire un livre dont le titre contient un chiffre
+18;2;Lire un livre dont le titre contient un prénom
+19;2;Lire un livre dont le titre est un mot unique
+20;2;Lire un livre dont le titre contient le nom d'un lieu
+21;2;Lire  un livre dont la couverture vous attire sans que vous connaissiez l'histoire
+22;2;lire un livre dont le titre vous attire sans que vous connaissiez l'histoire
+23;2;Lire un livre que vous ne connaissez pas sans avoir lu son résumé
+24;2;Lire un livre dont la couverture vous déplait
+25;2;Lire un livre de plus de 500 pages
+26;1;Lire un livre de moins de 150 pages
+27;1;Lire un livre dont la tranche est colorée
+28;2;Lire un livre avec une couverture rigide
+29;2;Lire un livre contenant plusieurs histoires différentes
+30;2;Lire un livre avec des dragons
+31;2;Lire un livre avec des fantômes
+32;2;Lire un livre avec des socières/sorciers
+33;2;Lire un livre avec des vampires
+34;2;Lire un livre avec des dieux ou des déesses
+35;3;Lire un livre avec du voyage dans le temps
+36;2;Lire un livre avec une enquête criminelle
+37;3;Lire un livre avec une personnage amnésique
+38;3;Lire un livre avec un narrateur peu fiable
+39;2;Lire un livre dont le personnage principal est un enfant
+40;1;Lire un livre dont le personnage principal est un homme
+41;1;Lire un livre dont le personnage principal est une femme
+42;2;Lire un livre dont le personnage principal n'est pas humain
+43;2;Lire un livre se déroulant pendant une guerre
+44;2;Lire un livre se déroulant dans un royaume imaginaire
+45;3;Lire un livre qui vous a fait peur
+46;3;Lire un livre qui vous a emu
+47;2;Lire un livre qui vous a fait rire
+48;2;Lire un roman de fantasy
+49;2;Lire un roman policier
+50;2;Lire un romand d'horreur
+51;3;Lire un roman historique
+52;3;Lire un récit autobiographique
+53;2;Lire un recuil de nouvelles
+54;2;Lire un recueil de poésie
+55;2;Lire un livre de philosophie de la dernière décénie
+56;2;Lire un livre de société
+57;3;Lire un livre au contenu hérotique
+58;2;Lire un livre publié il y a plus de 50 ans
+59;2;Relire un livre que vous avez lu il y a plus de 10 ans
+60;3;Lire un livre qui a été censuré ou interdit à une époque
+61;2;Lire un livre publié au XXème siècle
+62;3;Lire un livre publié au XIXème siècle
+63;2;Lire un livre considéré comme un classique
+64;1;Lire un livre d'un auteur français
+65;1;Lire un livre d'un auteur anglophone
+66;1;Lire un livre d'un auteur ni francophone ni anglophone
+67;2;Lire un livre publié sous un pseudonyme
+68;2;Lire un livre adapté à la télévision
+69;3;Lire un livre tiré d'une oeuvre non litéraire
+70;3;Lire un livre se déroulant dans un château
+71;3;Lire un livre se déroulant en mer
+72;3;Lire un livre dont le personnage principal est un fantôme
+73;2;Lire un livre dont un personnage possède des pouvoirs surnaturels
+74;3;Lire un livre dont un personnage ne parle pas
+75;3;Lire un livre qui a remporté le prix Goncourt
+76;3;lire un livre qui a remporté le prix Nobel de littérature
+77;2;Lire un livre en anglais
+78;2;Lire un best-seller international
+79;2;Lire un livre qu'une connaissance vous a recommandé
+80;2;Lire un livre dont le titre commence par la même lettre que votre prénom
+81;2;Lire un livre cont le titre contient une couleur
+82;2;Lire un livre dont le titre contient un animal
+84;3;Lire un livre dont le titre est composé de 10 mots ou plus
+85;2;Lire un livre dont vous ne connaissez pas la signification du titre avant de le lire
+86;2;Lire un livre dont le premier mot est "Je"
+87;2;Lire un livre écrit à la première personne du singulier
+88;2;Lire un livre écrit à la troisième personne
+89;2;Lire un livre dont l'auteur est incertain
+90;3;Lire un livre choisi au hasard dans une librairie
+91;2;Lire un livre dont le premier chapitre fait moins de cinq pages
+92;3;Lire un livre d'un genre que vous n'avez jamais essayé
+93;2;Lire un livre en moins de deux semaines
+94;2;Lire le premier tome d'une série
